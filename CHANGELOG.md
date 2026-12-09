@@ -4,6 +4,13 @@
 
 * **scope:** the placeholder image tag (`-arm64`/`-amd64`) follows the scope architecture ([#99](https://github.com/nullplatform/scopes-lambda/pull/99))
 
+## [0.14.1](https://github.com/nullplatform/scopes-lambda/compare/v0.14.0...v0.14.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency opentofu/opentofu to v1.13.11 ([#130](https://github.com/nullplatform/scopes-lambda/issues/130)) ([9743f64](https://github.com/nullplatform/scopes-lambda/commit/9743f6428004515cedf3f13e31efafc333f349b9))
+
 ## [0.14.0](https://github.com/nullplatform/scopes-lambda/compare/v0.13.4...v0.14.0) (2026-11-20)
 
 
