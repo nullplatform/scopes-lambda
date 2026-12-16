@@ -4,6 +4,13 @@
 
 * **scope:** the placeholder image tag (`-arm64`/`-amd64`) follows the scope architecture ([#99](https://github.com/nullplatform/scopes-lambda/pull/99))
 
+## [0.14.2](https://github.com/nullplatform/scopes-lambda/compare/v0.14.1...v0.14.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** bump nullplatform/scopes/worker-bridge from 2.0.7 to 2.0.9 ([#132](https://github.com/nullplatform/scopes-lambda/issues/132)) ([fb01d1e](https://github.com/nullplatform/scopes-lambda/commit/fb01d1e000b39ecbbb6757af779e95f7eda0d56d))
+
 ## [0.14.1](https://github.com/nullplatform/scopes-lambda/compare/v0.14.0...v0.14.1) (2026-12-09)
 
 
