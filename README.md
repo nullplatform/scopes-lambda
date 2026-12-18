@@ -4,6 +4,7 @@ This scope provides infrastructure-as-code for deploying and managing serverless
 
 ## Table of Contents
 
+- [Install in your organization](#install-in-your-organization)
 - [Architecture Overview](#architecture-overview)
 - [Scope Structure](#scope-structure)
 - [Features](#features)
@@ -17,6 +18,97 @@ This scope provides infrastructure-as-code for deploying and managing serverless
 - [Quick Reference](#quick-reference)
 
 ---
+
+## Install in your organization
+
+The scope is published once as the package `np-aws-lambda` (specification "AWS Lambda"), visible to every organization. You do not copy its specs: you install the package and use it read-only.
+
+How installing a package works, how it coexists with a copy you registered, how to upgrade, and when to fork instead are in the [package installation guide](https://docs.nullplatform.com/docs/packages/install); this section has what is specific to this scope.
+
+Installing it touches the same three layers as registering a scope yourself, and only the nullplatform layer changes:
+
+| Layer | What | Module |
+|---|---|---|
+| infrastructure (AWS credentials) | The permissions role, the placeholder ECR repository and, optionally, a public ALB | [`lambda/specs/requirements`](./lambda/specs/requirements) |
+| nullplatform (nullplatform API key) | The installation of the package, the scope type, the NRN settings and the scope-configuration schema | tofu-modules' `scope_package_installation` |
+| bindings | The agent channel, the role under selector `lambda` in your IAM provider, and the scope's settings | tofu-modules' `scope_definition_agent_association`, your providers |
+
+Pick ONE release of this repository (the latest is on its [releases page](https://github.com/nullplatform/scopes-lambda/releases)) and use its version in both places below: the IAM role is the one the worker of that same release expects.
+
+```hcl
+# ── infrastructure layer ─────────────────────────────────────────────
+module "lambda_requirements" {
+  source = "git::https://github.com/nullplatform/scopes-lambda.git//lambda/specs/requirements?ref=vX.Y.Z"
+
+  cluster_name   = "my-cluster" # names the role nullplatform_my-cluster_lambda_role
+  agent_role_arn = module.agent_iam.nullplatform_agent_role_arn
+}
+
+# The agent role must be allowed to assume it: add it to the assume_role_arns
+# of tofu-modules' infrastructure/aws/iam/agent.
+#   assume_role_arns = [..., module.lambda_requirements.permissions_role_arn]
+
+# ── nullplatform layer ───────────────────────────────────────────────
+module "lambda" {
+  source = "git::https://github.com/nullplatform/tofu-modules.git//nullplatform/scope_package_installation?ref=v9.16.0"
+
+  nrn             = var.nrn
+  np_api_key      = var.np_api_key # for the NRN settings patch (np nrn patch)
+  package_slug    = "np-aws-lambda"
+  package_version = "X.Y.Z" # the same release, without the v
+
+  # Yours, created from this repository's templates at the same release:
+  service_spec_name                = "AWS Lambda" # the scope type developers pick
+  service_spec_description         = "Serverless functions on AWS Lambda"
+  service_path                     = "lambda"
+  repository_scope_template        = "https://raw.githubusercontent.com/nullplatform/scopes-lambda/refs/tags"
+  repository_scope_template_branch = "vX.Y.Z" # the same release
+  create_scope_configuration       = true
+  create_agent_channel             = false # the channel lives in your bindings layer, below
+}
+
+# ── bindings layer ───────────────────────────────────────────────────
+# lambda_requirements and lambda come from the other layers (remote state).
+module "lambda_channel" {
+  source = "git::https://github.com/nullplatform/tofu-modules.git//nullplatform/scope_definition_agent_association?ref=v9.16.0"
+
+  nrn                      = var.nrn
+  tags_selectors           = { cluster = "runtime" } # must match the agent's TAGS
+  scope_specification_id   = local.lambda.service_specification_id
+  scope_specification_slug = local.lambda.service_specification_slug
+  service_path             = "lambda"
+
+  # The channel template, from the same tag
+  repository_notification_channel        = "https://raw.githubusercontent.com/nullplatform/scopes-lambda/refs/tags"
+  repository_notification_channel_branch = "vX.Y.Z" # the same release
+
+  worker_orchestrator = true
+  package_slug        = local.lambda.package_slug
+}
+
+# The scope's settings, in a provider of the schema the installation created.
+# The placeholder image is the one you publish with lambda/scope/placeholder/publish
+# to the repository lambda_requirements created, tagged -arm64 and -amd64: point
+# at either one and the scope swaps the suffix to match each scope's architecture.
+resource "nullplatform_provider_config" "lambda_scope_configuration" {
+  nrn  = var.nrn
+  type = local.lambda.scope_configuration_specification_slug
+  attributes = jsonencode({
+    state      = { tofu_state_bucket = "my-tofu-state-bucket" }
+    deployment = { placeholder_image_uri = "${local.lambda_requirements.placeholder_image_repository_url}:latest-arm64" }
+  })
+}
+
+# One aws-iam-configuration per NRN and dimensions: add the entry to the list
+# your IAM provider already has.
+#   { selector = "lambda", arn = local.lambda_requirements.permissions_role_arn }
+```
+
+The scope assumes the role it finds under selector `lambda` in the IAM provider closest to its NRN. With `install_alb = true`, also publish `lambda_alb_listener_arn` to your networking provider (`load_balancer.public.listener_arn`). To upgrade, move the release in every layer: `ref` of the requirements module, `package_version` and `repository_scope_template_branch` of the installation. See tofu-modules' [`scope_package_installation`](https://github.com/nullplatform/tofu-modules/tree/main/nullplatform/scope_package_installation) for its inputs and outputs.
+
+Prerequisites: an agent whose `TAGS` match the channel's `tags_selectors` and with `public.ecr.aws/nullplatform/*` in `worker.allowedRegistries`, and an AWS cloud provider at the NRN or above it.
+
+Every release publishes the new revision from this repository ([`lambda/publish`](./lambda/publish), a stack on tofu-modules' `scope_package_publish`, applied by the `publish-package` job of the release workflow).
 
 ## Architecture Overview
 
@@ -231,6 +323,16 @@ Dedicated actions to adjust reserved and provisioned concurrency without redeplo
 ### Function Invocation
 Direct Lambda invocation with custom JSON payloads for testing.
 
+### Tracing
+Workflows report to the nullplatform tracing API through the shell SDK at
+`vendor/catalog-tracing-sh` (a git submodule — clone with
+`--recurse-submodules`, or run `git submodule update --init`).
+
+- Each workflow's `trace:` block names the run and its steps; plumbing steps are `trace: false`.
+- `lambda/utils/log` is the tracing layer: `log error` becomes the step's traced error, and a fatal exit mirrors it onto the run.
+- `np_scope_failure <reason>` / `np_scope_aws_failure <aws-output>` label the failed step and run with `failure.reason` (an AWS error code, a `LastUpdateStatusReasonCode`, `ProvisionedConcurrencyFailed`, `WaitTimeout`), so failures are queryable by cause.
+- Without `NP_TRACE` the scripts behave exactly as before. When the submodule is missing, the log util logs a warning and runs untraced.
+
 ---
 
 ## Service Specification
@@ -244,13 +346,46 @@ The `service-spec.json.tpl` defines the developer-facing capabilities:
 | **Timeout** | 3 - 900 seconds | `30` |
 | **Architecture** | ARM64 (Graviton2), x86_64 | `arm64` |
 | **Visibility** | Public (API Gateway), Private (ALB) | — |
-| **Package Type** | Zip, Docker Image | — |
+| **Package Type** | Zip, Docker Image (default configurable, see below) | first of `LAMBDA_DEPLOYMENT_TYPES` (`docker-image`) |
 | **Reserved Concurrency** | Unreserved, Custom value | `unreserved` |
 | **Provisioned Concurrency** | Unprovisioned, Custom value | `unprovisioned` |
 | **VPC** | Optional private networking | Disabled |
 | **Layers** | Custom Lambda layers (ARN-based) | None |
 | **Dead Letter Queue** | SQS queue or SNS topic ARN for failed async invocations | None |
 | **Continuous Delivery** | Git branch-based auto-deployment | — |
+
+### Default package type
+
+The default package type, and whether the UI shows the selector, come from the
+`LAMBDA_DEPLOYMENT_TYPES` environment variable, read when the template is
+rendered with gomplate. Both types stay valid in every case:
+
+| Value | Result |
+|-------|--------|
+| unset / empty / `docker-image,zip` | Both options, `docker-image` is the default (original behaviour) |
+| `zip` | No selector in the UI; new scopes get `deployment_type=zip` and `asset_type=lambda` |
+| `docker-image` | No selector in the UI; new scopes get `deployment_type=docker-image` |
+| `zip,docker-image` | Both options, `zip` is the default |
+
+The first entry is the default. Entries are comma separated (spaces around
+them are ignored). An unknown, repeated or empty entry, or a whitespace-only
+value, fails the render instead of being ignored.
+
+Defaulting to `zip` is useful when the ECR registry lives in another region than
+the functions, where `docker-image` cannot work. When registering the spec with
+the `scope_definition` tofu module, pass it through its `template_env_vars`
+input:
+
+```hcl
+template_env_vars = { LAMBDA_DEPLOYMENT_TYPES = "zip" }
+```
+
+The schema keeps accepting both types because the platform revalidates a
+scope's capabilities against the current spec on update and on delete: removing
+a type from the schema would leave existing scopes of that type unable to be
+updated or deleted. The variable only changes the default and the selector, so
+existing scopes keep working. It is not a policy: a scope created through the
+API or CLI with an explicit `deployment_type` is still accepted.
 
 ### Event-driven scopes
 
@@ -376,8 +511,8 @@ export PLACEHOLDER_IMAGE_REPO=123456789012.dkr.ecr.us-east-1.amazonaws.com/aws-l
 lambda/scope/placeholder/publish        # pushes <repo>:latest-arm64 and <repo>:latest-amd64
 ```
 
-Then set the URI (matching your scope architecture) in `values.yaml` or the agent's
-`extra_envs`:
+Then set either URI in `values.yaml` or the agent's `extra_envs`; the agent swaps the
+`-arm64`/`-amd64` suffix to match each scope's architecture:
 
 ```yaml
 PLACEHOLDER_IMAGE_URI_DEFAULT: "123456789012.dkr.ecr.us-east-1.amazonaws.com/aws-lambda/nullplatform-lambda-placeholder:latest-arm64"

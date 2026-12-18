@@ -8,7 +8,7 @@ log info "🔍 Building scope context..."
 
 #Validate CONTEXT is available
 if [ -z "${CONTEXT:-}" ]; then
-  echo "❌ CONTEXT variable is not set or empty" >&2
+  log error "❌ CONTEXT variable is not set or empty"
   echo "" >&2
   echo "💡 Possible causes:" >&2
   echo "   The agent was invoked without the required CONTEXT payload" >&2
@@ -28,7 +28,7 @@ SCOPE_SLUG=$(echo "$CONTEXT" | jq -r '.scope.slug')
 SCOPE_NRN=$(echo "$CONTEXT" | jq -r '.scope.nrn')
 
 if [ -z "$SCOPE_ID" ] || [ "$SCOPE_ID" = "null" ]; then
-  echo "❌ Failed to extract scope ID from CONTEXT" >&2
+  log error "❌ Failed to extract scope ID from CONTEXT"
   echo "" >&2
   echo "💡 Possible causes:" >&2
   echo "   The CONTEXT JSON is malformed or missing .scope.id" >&2
@@ -120,7 +120,7 @@ if [ "$NETWORKING_MODE" != "alb" ] && [ "$NETWORKING_MODE" != "api_gateway" ] &&
   if [ "${TOFU_ACTION:-}" != "apply" ]; then
     NETWORKING_MODE="none"
   else
-    echo "❌ Invalid networking for visibility '$VISIBILITY' (public exposure '${NETWORKING_MODE}')" >&2
+    log error "❌ Invalid networking for visibility '$VISIBILITY' (public exposure '${NETWORKING_MODE}')"
     echo "" >&2
     echo "🔧 How to fix:" >&2
     echo "   • Use visibility 'public' or 'private'" >&2
@@ -137,7 +137,7 @@ if [ "${TOFU_ACTION:-}" = "apply" ]; then
   for override_path in "${override_paths[@]}"; do
     override_path=$(echo "$override_path" | xargs)
     if [ -n "$override_path" ] && [ -e "$override_path/scope/tofu/networking/alb/setup" ]; then
-      echo "❌ The networking override at $override_path is no longer supported" >&2
+      log error "❌ The networking override at $override_path is no longer supported"
       echo "" >&2
       echo "💡 Possible causes:" >&2
       echo "   The agent still runs the scopes-networking Lambda override, which networking now replaces" >&2
@@ -157,7 +157,7 @@ if [ -n "${NP_OUTPUT_DIR:-}" ]; then
 fi
 
 if ! mkdir -p "$OUTPUT_DIR"; then
-  echo "❌ Failed to create output directory: $OUTPUT_DIR" >&2
+  log error "❌ Failed to create output directory: $OUTPUT_DIR"
   echo "" >&2
   echo "💡 Possible causes:" >&2
   echo "   Filesystem permissions or disk space issue" >&2

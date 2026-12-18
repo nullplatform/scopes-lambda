@@ -23,7 +23,7 @@ fi
 
 if [ -z "$DNS_HOSTED_ZONE_ID" ]; then
   if [ "$NETWORKING_MODE" = "alb" ]; then
-    echo "❌ No hosted zone configured for a $VISIBILITY scope behind an ALB" >&2
+    log error "❌ No hosted zone configured for a $VISIBILITY scope behind an ALB"
     echo "" >&2
     echo "💡 Possible causes:" >&2
     echo "   The ALB routes by host header, so the scope needs a domain" >&2
@@ -42,7 +42,7 @@ aws_output=$(aws route53 get-hosted-zone --id "$DNS_HOSTED_ZONE_ID" --output jso
 aws_exit_code=$?
 
 if [ $aws_exit_code -ne 0 ]; then
-  echo "❌ Failed to fetch Route 53 hosted zone '$DNS_HOSTED_ZONE_ID'" >&2
+  log error "❌ Failed to fetch Route 53 hosted zone '$DNS_HOSTED_ZONE_ID'"
   echo "" >&2
   echo "💡 Possible causes:" >&2
   echo "   - Invalid hosted zone ID" >&2
@@ -57,7 +57,7 @@ fi
 base_domain=$(echo "$aws_output" | jq -r '.HostedZone.Name // empty' | sed 's/\.$//')
 
 if [ -z "$base_domain" ]; then
-  echo "❌ Could not read the domain name of hosted zone '$DNS_HOSTED_ZONE_ID'" >&2
+  log error "❌ Could not read the domain name of hosted zone '$DNS_HOSTED_ZONE_ID'"
   exit 1
 fi
 
@@ -73,7 +73,7 @@ SCOPE_DOMAIN="${subdomain}.${base_domain}"
 IFS='.' read -ra labels <<< "$SCOPE_DOMAIN"
 for label in "${labels[@]}"; do
   if [ "${#label}" -gt 63 ]; then
-    echo "❌ Domain label '$label' exceeds 63 characters" >&2
+    log error "❌ Domain label '$label' exceeds 63 characters"
     echo "" >&2
     echo "🔧 How to fix:" >&2
     echo "   • Shorten the namespace, application or scope slug" >&2

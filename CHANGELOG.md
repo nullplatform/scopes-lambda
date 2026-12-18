@@ -1,5 +1,126 @@
 # Changelog
 
+## Unreleased
+
+* **scope:** the placeholder image tag (`-arm64`/`-amd64`) follows the scope architecture ([#99](https://github.com/nullplatform/scopes-lambda/pull/99))
+
+## [0.14.2](https://github.com/nullplatform/scopes-lambda/compare/v0.14.1...v0.14.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** bump nullplatform/scopes/worker-bridge from 2.0.7 to 2.0.9 ([#132](https://github.com/nullplatform/scopes-lambda/issues/132)) ([fb01d1e](https://github.com/nullplatform/scopes-lambda/commit/fb01d1e000b39ecbbb6757af779e95f7eda0d56d))
+
+## [0.14.1](https://github.com/nullplatform/scopes-lambda/compare/v0.14.0...v0.14.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency opentofu/opentofu to v1.13.11 ([#130](https://github.com/nullplatform/scopes-lambda/issues/130)) ([9743f64](https://github.com/nullplatform/scopes-lambda/commit/9743f6428004515cedf3f13e31efafc333f349b9))
+
+## [0.14.0](https://github.com/nullplatform/scopes-lambda/compare/v0.13.4...v0.14.0) (2026-11-20)
+
+
+### Features
+
+* **deployment:** group Lambda deployment steps into tracing stages ([380d816](https://github.com/nullplatform/scopes-lambda/commit/380d8168b73fa6f2fdb2666e8b2d0bf4a022a53f))
+* **deployment:** group Lambda deployment steps into tracing stages ([51eeb35](https://github.com/nullplatform/scopes-lambda/commit/51eeb358a9a5032f67fb640590d315c5477e1f85))
+
+## [0.13.4](https://github.com/nullplatform/scopes-lambda/compare/v0.13.3...v0.13.4) (2026-11-17)
+
+
+### Bug Fixes
+
+* **diagnose:** remove duplicated traced tag in load_functions step ([e032337](https://github.com/nullplatform/scopes-lambda/commit/e0323372aef1bdbda700d9c6394d018abdb8b7f5))
+* **diagnose:** remove duplicated traced tag in load_functions step ([6e93d54](https://github.com/nullplatform/scopes-lambda/commit/6e93d5488da7f3d3181c7ea39f8b145ff25de518))
+
+## [0.13.3](https://github.com/nullplatform/scopes-lambda/compare/v0.13.2...v0.13.3) (2026-11-16)
+
+
+### Bug Fixes
+
+* **deps:** update dependency opentofu/opentofu to v1.13.9 ([#124](https://github.com/nullplatform/scopes-lambda/issues/124)) ([f1f7b50](https://github.com/nullplatform/scopes-lambda/commit/f1f7b50e8f6ef411546d4cbceca8f86e5fbe999c))
+
+## [0.13.2](https://github.com/nullplatform/scopes-lambda/compare/v0.13.1...v0.13.2) (2026-11-12)
+
+
+### Miscellaneous Chores
+
+* release 0.13.2 ([24e5d65](https://github.com/nullplatform/scopes-lambda/commit/24e5d65b0d7c4cb1877c4892587a2b785870dfba))
+
+## [0.13.1](https://github.com/nullplatform/scopes-lambda/compare/v0.13.0...v0.13.1) (2026-11-10)
+
+
+### Bug Fixes
+
+* **assume-role:** resolve the IAM provider from the scope's NRN ([c1860c3](https://github.com/nullplatform/scopes-lambda/commit/c1860c3a6e3f84407da64f9f91237f85981da31f))
+
+## [0.13.0](https://github.com/nullplatform/scopes-lambda/compare/v0.12.2...v0.13.0) (2026-11-10)
+
+
+### Features
+
+* **package:** publish as "AWS Lambda" with the np-aws-lambda slug ([c24d02f](https://github.com/nullplatform/scopes-lambda/commit/c24d02fe5e7543478e1fcaf48f7286177dd449a1))
+* **package:** publish the scope as a global package ([11429fa](https://github.com/nullplatform/scopes-lambda/commit/11429facee8c3f021b5871b768c8803318bc975b))
+* **publish:** a prerelease does not move the package default ([ea956dd](https://github.com/nullplatform/scopes-lambda/commit/ea956ddba95c68a7b1c3d7ad227139c1030ad351))
+
+## [0.12.2](https://github.com/nullplatform/scopes-lambda/compare/v0.12.1...v0.12.2) (2026-11-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency opentofu/opentofu to v1.13.2 ([#105](https://github.com/nullplatform/scopes-lambda/issues/105)) ([c04fbad](https://github.com/nullplatform/scopes-lambda/commit/c04fbad0d0526f973ace85f2822d5f08fa4ec8cd))
+
+## [0.12.1](https://github.com/nullplatform/scopes-lambda/compare/v0.12.0...v0.12.1) (2026-11-02)
+
+
+### Bug Fixes
+
+* **deps:** bump nullplatform/scopes/worker-bridge from 2.0.6 to 2.0.7 ([#104](https://github.com/nullplatform/scopes-lambda/issues/104)) ([0e76871](https://github.com/nullplatform/scopes-lambda/commit/0e76871cff5d7496fa03bcdbcce56a670775be25))
+
+## [0.12.0](https://github.com/nullplatform/scopes-lambda/compare/v0.11.2...v0.12.0) (2026-11-02)
+
+
+### Features
+
+* **tracing:** trace lambda workflows and failure causes ([#96](https://github.com/nullplatform/scopes-lambda/issues/96)) ([878994e](https://github.com/nullplatform/scopes-lambda/commit/878994ec5dfec2ca831897d9c9de45b9321bc2be))
+
+## [0.11.2](https://github.com/nullplatform/scopes-lambda/compare/v0.11.1...v0.11.2) (2026-10-27)
+
+
+### Bug Fixes
+
+* **specs:** keep every deployment type valid when restricting ([0920f3e](https://github.com/nullplatform/scopes-lambda/commit/0920f3eee2a9b9d4125aff5cbb8c071faa64ae13))
+
+## [0.11.1](https://github.com/nullplatform/scopes-lambda/compare/v0.11.0...v0.11.1) (2026-10-26)
+
+
+### Bug Fixes
+
+* **deps:** bump nullplatform/scopes/worker-bridge from 2.0.3 to 2.0.6 ([290c81a](https://github.com/nullplatform/scopes-lambda/commit/290c81a53cbe9f30baa8dd05734e33e9e7874b17))
+* **deps:** bump nullplatform/scopes/worker-bridge from 2.0.3 to 2.0.6 ([1445815](https://github.com/nullplatform/scopes-lambda/commit/1445815704dfc7db56818fa36435c9aec5f543c4))
+
+## [0.11.0](https://github.com/nullplatform/scopes-lambda/compare/v0.10.0...v0.11.0) (2026-10-23)
+
+
+### Features
+
+* **scope:** match the placeholder image tag to the scope architecture ([#99](https://github.com/nullplatform/scopes-lambda/issues/99)) ([d10146d](https://github.com/nullplatform/scopes-lambda/commit/d10146d7a28e12fcc6b58a1c55d13797c859c25d))
+
+## [0.10.0](https://github.com/nullplatform/scopes-lambda/compare/v0.9.2...v0.10.0) (2026-10-16)
+
+
+### Features
+
+* **specs:** configurable deployment types ([c86fb70](https://github.com/nullplatform/scopes-lambda/commit/c86fb7050527e4b5d28df0677e9a72cb92202f94))
+
+## [0.9.2](https://github.com/nullplatform/scopes-lambda/compare/v0.9.1...v0.9.2) (2026-10-16)
+
+
+### Bug Fixes
+
+* **deps:** bump nullplatform/scopes/worker-bridge from 2.0.1 to 2.0.3 ([#90](https://github.com/nullplatform/scopes-lambda/issues/90)) ([3da98b0](https://github.com/nullplatform/scopes-lambda/commit/3da98b0b5144c57043db253e19ff9853dc5ee2df))
+
 ## [0.9.1](https://github.com/nullplatform/scopes-lambda/compare/v0.9.0...v0.9.1) (2026-10-09)
 
 

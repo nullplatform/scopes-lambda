@@ -1,5 +1,7 @@
 # AWS Lambda Scope — Installation Guide
 
+> **Most organizations should not use this guide.** Install the global package instead ([Install in your organization](../README.md#install-in-your-organization)): it is the only way to keep receiving updates. This guide registers your **own copy** of the scope in your organization, the path for a fork that extends it substantially. See [Global package or fork?](../README.md#global-package-or-fork) for what a fork costs.
+
 This guide walks through registering the AWS Lambda scope type in nullplatform using OpenTofu.
 
 ## Overview
@@ -67,6 +69,21 @@ tofu init \
 tofu plan
 tofu apply
 ```
+
+## Default package type (optional)
+
+By default the spec includes both `docker-image` and `zip`, shows the selector
+and defaults to `docker-image`. To default to `zip` and hide the selector (for example when
+the ECR registry is in a different region than the functions), render the
+service spec with `LAMBDA_DEPLOYMENT_TYPES=zip`. Use `zip,docker-image` to keep
+the selector and only change the default (first entry is the default). The
+other type is not blocked and existing scopes keep working.
+
+With the `scope_definition` module this is the `template_env_vars` input
+(`template_env_vars = { LAMBDA_DEPLOYMENT_TYPES = "zip" }`), which requires
+tofu-modules v9.3.0 or later (the version pinned in
+`lambda/specs/install/main.tf`). Unknown values fail the apply. See "Default
+package type" in the README.
 
 ## Overrides
 
